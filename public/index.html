@@ -195,6 +195,21 @@ const zip=i=>{tone(420+i*38,0,0.07,"square",0.05,900+i*50)};            // quick
 const whoosh=()=>{tone(180,0,0.35,"sawtooth",0.04,1400)};                // lights-down swoosh
 const landed=()=>{[988,1319,1760,2637].forEach((f,i)=>tone(f,i*0.07,0.22,"square",0.06));tone(2637,0.3,0.45,"triangle",0.05)}; // ring-collect chime
 const thud=()=>{tone(220,0,0.25,"triangle",0.08,110)};
+// pool-ball "clack": a short noise tick plus a ringing knock, with a tiny haptic buzz on phones that support it
+function clack(big){
+  const c=audio();if(!c||!soundOn)return;
+  const n=Math.floor(c.sampleRate*0.03),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=buf;f.type="highpass";f.frequency.value=1800;g.gain.value=big?0.5:0.32;s.connect(f).connect(g).connect(c.destination);s.start();
+  tone(big?1500:1900+Math.random()*500,0,0.09,"triangle",big?0.07:0.05,big?900:1200);
+  tone(big?180:260,0,0.1,"sine",0.06,90);
+}
+const buzz=ms=>{try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+document.addEventListener("pointerdown",e=>{
+  const t=e.target.closest&&e.target.closest("button,.ball");if(!t||t.disabled)return;
+  audio();clack(t.id==="go");buzz(t.id==="go"?[18,30,12]:12);
+});
 
 function aim(el){const t=$("table").getBoundingClientRect(),b=el.getBoundingClientRect();spot.style.transform="translate("+(b.left-t.left+b.width/2)+"px,"+(b.top-t.top+b.height/2)+"px)"}
 
