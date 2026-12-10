@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeBall check sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#2a2233;--soft:#6d6275;--line:#eadfce;--paper:#fdf6ea;--mus:#f2b84b;--red:#d9452b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0f4431;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+h1{font:400 34px/1.1 "Bowlby One","Arial Black",sans-serif;color:var(--mus);text-shadow:2px 2px 0 var(--red);margin:0 0 6px}
+.sub{color:#cfe8da;margin:0 0 18px}
+.box{background:var(--paper);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+.link{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.link code{font:700 20px/1.3 "DM Sans",sans-serif;overflow-wrap:anywhere}
+button,.btn{height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px "DM Sans",sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.ok{font-weight:700;padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.good{background:#dff3e8;color:#14583a}.bad{background:#fde3dd;color:#9b2a17}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.dup td{background:#fde3dd}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+input{height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--ink);background:#fff;font:16px "DM Sans",sans-serif;flex:1 1 180px}
+[hidden]{display:none!important}
+.free{color:var(--soft);font-size:14px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>WeBall check sheet</h1>
+  <p class="sub">Owner only. Needs the check-sheet code.</p>
+  <form class="box" id="gate">
+    <strong>Enter your code</strong>
+    <div class="link"><input id="code" type="password" autocomplete="current-password" aria-label="Check sheet code" required><button type="submit">Open</button></div>
+    <div class="ok bad" id="gateErr" hidden style="margin:12px 0 0"></div>
+  </form>
+  <div class="box" id="sheet" hidden>
+    <div class="ok" id="ok">Loading…</div>
+    <table><thead><tr><th>#</th><th>Name</th><th>Color</th><th>Ball</th><th class="r">Re-spins</th><th class="r">Spun at</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="free" id="free"></p>
+    <p style="margin:14px 0 0"><button id="csv" type="button">Download as spreadsheet (.csv)</button> <button id="out" type="button">Lock</button></p>
+  </div>
+</div>
+<script>
+{
+const C={yellow:["Yellow","#f5c33b"],blue:["Blue","#3f6fd8"],red:["Red","#e0473b"],purple:["Purple","#6e4bb8"],orange:["Orange","#f58a3a"],green:["Green","#2f9e62"],maroon:["Maroon","#8e2f3d"],black:["Black","#1d1d22"],white:["White","#fbf7ef"]};
+const $=s=>document.getElementById(s);
+let code="",timer=null;
+try{code=sessionStorage.getItem("weball_code")||""}catch(e){}
+const hdr=()=>({"x-admin-code":code});
+function lock(msg){
+  code="";try{sessionStorage.removeItem("weball_code")}catch(e){}
+  clearInterval(timer);timer=null;
+  $("sheet").hidden=true;$("gate").hidden=false;$("code").value="";
+  $("gateErr").hidden=!msg;$("gateErr").textContent=msg||"";
+}
+$("gate").addEventListener("submit",async e=>{
+  e.preventDefault();code=$("code").value;
+  const ok=await load();
+  if(ok){try{sessionStorage.setItem("weball_code",code)}catch(e){}}
+});
+$("out").addEventListener("click",()=>lock(""));
+$("csv").addEventListener("click",async()=>{
+  try{
+    const r=await fetch("/api/admin?format=csv",{headers:hdr(),cache:"no-store"});
+    if(!r.ok)return lock("Wrong code.");
+    const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="WeBall picks.csv";
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }catch(e){}
+});
+async function load(){
+  try{
+    const resp=await fetch("/api/admin",{headers:hdr(),cache:"no-store"});
+    if(resp.status===401){lock("Wrong code. Try again.");return false}
+    if(resp.status===503){lock("ADMIN_CODE is not set on the server.");return false}
+    if(!resp.ok)throw new Error("bad");
+    const j=await resp.json();
+    $("gate").hidden=true;$("sheet").hidden=false;
+    if(!timer)timer=setInterval(load,3000);
+    const rows=j.rows||[],cc={},nn={};
+    rows.forEach(p=>{cc[p.color]=(cc[p.color]||0)+1;const k=p.name.toLowerCase();nn[k]=(nn[k]||0)+1});
+    const dupC=Object.keys(cc).filter(k=>cc[k]>1),dupN=Object.keys(nn).filter(k=>nn[k]>1),ok=$("ok");
+    if(!rows.length){ok.className="ok good";ok.textContent="No spins yet."}
+    else if(!dupC.length&&!dupN.length){ok.className="ok good";ok.textContent="All unique ✓ "+rows.length+" people, "+rows.length+" different colors."}
+    else{ok.className="ok bad";ok.textContent="Check: "+[dupC.length?"repeated color "+dupC.map(k=>C[k][0]).join(", "):"",dupN.length?"repeated name":""].filter(Boolean).join(" · ")}
+    const tb=$("rows");tb.textContent="";
+    rows.forEach((p,i)=>{const tr=document.createElement("tr");if(cc[p.color]>1||nn[p.name.toLowerCase()]>1)tr.className="dup";
+      const vals=[String(i+1),p.name,null,p.ball==="cue"?"Cue":p.ball,String(p.retries||0),new Date(p.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})];
+      vals.forEach((v,j)=>{const td=document.createElement("td");if(j===2){const d=document.createElement("span");d.className="dot";d.style.background=C[p.color][1];td.append(d,C[p.color][0])}else td.textContent=v;if(j>3)td.className="r";tr.append(td)});
+      tb.append(tr)});
+    const taken=new Set(rows.map(p=>p.color));
+    const free=Object.keys(C).filter(k=>!taken.has(k)).map(k=>C[k][0]);
+    $("free").textContent=free.length?"Still free: "+free.join(", "):"All 9 colors are taken.";
+    return true;
+  }catch(e){if(!$("sheet").hidden){$("ok").className="ok bad";$("ok").textContent="Can't reach the WeBall server right now. Retrying…"}else{lock("Can't reach the server. Try again.")}return false}
+}
+if(code)load();
+}
+</script>
+</body>
+</html>

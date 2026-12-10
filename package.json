@@ -1,0 +1,10 @@
+{
+  "name": "weball",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WeBall: pool-night color picker on Vercel + Upstash Redis",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  }
+}

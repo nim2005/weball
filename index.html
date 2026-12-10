@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeBall</title>
+<meta name="claude:search" content="WeBall is a mobile pool-night color picker shared over Wi-Fi. Each friend types a name and taps spin; an overhead flashlight sweeps a racked triangle of fifteen pool balls on green velvet and lands on the color they will wear. Colors never repeat, a board shows who wears what, and everyone can download a color card. The title is a vintage sign-painted board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Yellowtail&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE: pool-hall party night, loud and warm.
+   IDEA: a hand-painted pool-hall sign above a velvet table, lit by one hanging lamp.
+   PICTURE: the real 15-ball triangle rack; a flashlight sweeps it and lands on your ball.
+   COLOUR+TYPE: green velvet ground, mustard and red sign paint, cream cards; Bowlby One sign letters, Yellowtail script, DM Sans body.
+   LAYOUT: one phone column: sign, table, name + spin, result card, board, help link. */
+:root{color-scheme:dark;--v1:#1d6b4c;--v2:#0b3424;--ink:#2a2233;--paper:#fdf6ea;--soft:#6d6275;--line:#eadfce;--mus:#f2b84b;--red:#d9452b;--gold:#e8b85a;--cream:#f6ecd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),radial-gradient(ellipse 120% 70% at 50% 18%,var(--v1),var(--v2) 75%) var(--v2)}
+.wrap{max-width:470px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 84px}
+h2{font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400;line-height:1.1;margin:0;letter-spacing:.5px}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.sign{position:relative;margin:4px 0 18px;padding:9px;border-radius:6px;background:linear-gradient(#8a5a35,#5e3a20);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.board{position:relative;border-radius:3px;padding:14px 14px 12px;text-align:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6 .04' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#2f6b45,#1d4a30) #1d4a30;box-shadow:inset 0 0 22px rgba(0,0,0,.5)}
+.rule{position:absolute;inset:30px 12px 34px;border:2px solid var(--gold);border-top:0;border-bottom:0;opacity:.85;pointer-events:none}
+.rule::before,.rule::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--gold)}
+.rule::before{top:0;clip-path:polygon(0 0,18% 0,18% 100%,0 100%,0 0,82% 0,100% 0,100% 100%,82% 100%,82% 0)}
+.rule::after{bottom:0;clip-path:polygon(0 0,22% 0,22% 100%,0 100%,0 0,78% 0,100% 0,100% 100%,78% 100%,78% 0)}
+.tops{display:flex;justify-content:space-between;padding:0 2px;font-family:"Bowlby One",sans-serif;font-size:14px;color:var(--mus);text-shadow:1px 1px 0 var(--red)}
+.title{margin:2px 0 0;font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400;font-size:clamp(50px,15vw,68px);line-height:1;letter-spacing:2px;color:var(--mus);
+text-shadow:1px 1px 0 #c63a22,2px 2px 0 #c63a22,3px 3px 0 #c63a22,4px 4px 0 #b3321d,5px 6px 6px rgba(0,0,0,.45)}
+.script{margin:6px 0 0;font-family:Yellowtail,cursive;font-size:21px;color:var(--mus);line-height:1.1}
+.lamp{display:block;width:40px;height:10px;margin:0 auto -2px;border-radius:0 0 20px 20px;background:#2a2a2a;box-shadow:0 6px 18px 6px rgba(255,236,170,.22)}
+</style>
+<span class="lamp" aria-hidden="true"></span>
+<header class="sign">
+  <div class="board">
+    <span class="rule" aria-hidden="true"></span>
+    <div class="tops"><span>Pick</span><span>Wear</span></div>
+    <h1 class="title">WEBALL</h1>
+    <p class="script">Pool Night · Rack 'em up</p>
+  </div>
+</header>
+
+<style>
+.table{position:relative;overflow:hidden;border-radius:26px;padding:22px 10px 16px;background:radial-gradient(ellipse at 50% 35%,#1f7a55,#11553a 80%);box-shadow:inset 0 0 0 10px #6b4226,inset 0 0 0 13px #3e2512,inset 0 0 30px 14px rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.4)}
+.rack{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px}
+.row{display:flex;gap:3px;justify-content:center}
+.ball{--s:56px;width:var(--s);height:var(--s);border-radius:50%;position:relative;display:grid;place-items:center;background:var(--c);
+box-shadow:inset -7px -9px 0 rgba(0,0,0,.18),inset 6px 6px 0 rgba(255,255,255,.28),0 3px 4px rgba(0,0,0,.35);transition:opacity .25s,filter .25s,transform .2s}
+.ball.stripe{background:linear-gradient(#fbf7ef 0 24%,var(--c) 24% 76%,#fbf7ef 76%)}
+.ball.cue{background:#fbf7ef}
+.ball i{font-style:normal;width:46%;height:46%;border-radius:50%;background:#fbf7ef;color:#1d1d22;font:700 13px/1 "DM Sans",sans-serif;display:grid;place-items:center}
+.ball.cue i{background:transparent}
+.ball.taken{opacity:.25;filter:grayscale(.7)}
+.ball.win{transform:scale(1.12);box-shadow:0 0 0 3px #fff7d6,0 0 18px 6px rgba(255,236,170,.75)}
+.cueRow{margin-top:14px}
+.spot{position:absolute;left:0;top:0;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;
+background:radial-gradient(circle,rgba(255,244,200,.2) 0 38%,rgba(255,244,200,.06) 50%,rgba(4,16,10,.7) 72%);box-shadow:0 0 0 200vmax rgba(4,16,10,.7);
+transition:transform .16s ease-out,opacity .35s;will-change:transform}
+.spot.on{opacity:1}
+.legend{position:relative;z-index:3;margin:12px 0 0;text-align:center;font-size:14px;color:#d8f0e3}
+@media(max-width:370px){.ball{--s:50px}.ball i{font-size:12px}}
+</style>
+<section class="table" aria-label="The rack" id="table">
+  <div class="rack" id="rack"></div>
+  <div class="spot" id="spot" aria-hidden="true"></div>
+  <p class="legend" id="legend">Loading the rack…</p>
+</section>
+
+<style>
+.spin{margin-top:18px;display:grid;gap:10px}
+.spin label{font-weight:700;font-size:15px}
+.spin input{width:100%;height:52px;border-radius:14px;border:2px solid transparent;background:var(--paper);color:var(--ink);padding:0 16px;font-size:17px}
+.spin input:focus{outline:3px solid var(--mus);outline-offset:1px}
+.spin input:disabled{opacity:.8}
+.go{height:58px;border:0;border-radius:14px;background:var(--mus);color:#3a1d10;font-family:"Bowlby One",sans-serif;font-size:24px;letter-spacing:1px;cursor:pointer;box-shadow:0 5px 0 var(--red),0 9px 16px rgba(0,0,0,.35)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red)}
+.go:disabled{opacity:.55;cursor:not-allowed}
+.go:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.msg{min-height:22px;margin:0;font-size:14px;color:#d8f0e3;text-align:center}
+</style>
+<form class="spin" id="form" autocomplete="off">
+  <label for="name">Your name</label>
+  <input id="name" maxlength="20" placeholder="e.g. Adi" required>
+  <button class="go" id="go" type="submit" disabled>SPIN!</button>
+  <p class="msg" id="msg" role="status"></p>
+</form>
+
+<style>
+.result{margin-top:16px;background:var(--paper);color:var(--ink);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.result[hidden]{display:none}
+.result .ball{--s:108px;margin:0 auto 12px}
+.result .ball i{font-size:22px}
+.who{font-size:30px;overflow-wrap:anywhere}
+.wear{margin:2px 0;font-family:Yellowtail,cursive;font-size:24px;color:var(--soft)}
+.col{font-family:"Bowlby One",sans-serif;font-size:38px;line-height:1.1;margin:0}
+.dl{margin-top:16px;height:50px;width:100%;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:16px;cursor:pointer}
+.dl:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.result .msg{color:var(--soft)}
+.re{margin-top:10px;height:46px;width:100%;border:0;border-radius:14px;background:transparent;color:var(--red);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.re:disabled{opacity:.45;cursor:not-allowed}
+.re:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.stuck{margin:12px 0 0;padding:12px;border-radius:12px;background:#fdecc8;color:#5a3a06;font-weight:700}
+.stuck[hidden]{display:none}
+</style>
+<section class="result" id="result" hidden>
+  <div class="ball" id="rBall"><i id="rNum"></i></div>
+  <h2 class="who" id="rName"></h2>
+  <p class="wear">you're wearing</p>
+  <p class="col" id="rCol"></p>
+  <button class="dl" id="dl" type="button">Download my color card</button>
+  <button class="re" id="re" type="button">Re-spin from free colors</button>
+  <p class="stuck" id="stuck" hidden></p>
+  <p class="msg" id="dlMsg" role="status"></p>
+</section>
+
+<style>
+.boardL{margin-top:24px}
+.boardL h2{font-size:22px;color:var(--mus);text-shadow:2px 2px 0 var(--red);margin-bottom:10px}
+.boardL ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.boardL li{display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 14px}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;background:var(--c);box-shadow:inset -3px -4px 0 rgba(0,0,0,.15)}
+.dot.white{background:#fbf7ef;box-shadow:inset 0 0 0 2px #d9cfc4}
+.n{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c{color:var(--soft);font-size:14px;white-space:nowrap}
+.empty{justify-content:center;color:var(--soft)}
+footer{margin-top:24px;text-align:center;font-size:13px;color:#b9d9c8}
+</style>
+<section class="boardL">
+  <h2>Who wears what</h2>
+  <ul id="list"></ul>
+</section>
+
+
+<style>
+.help{margin-top:22px;text-align:center;font-size:15px}
+.help a{color:var(--mus);font-weight:700;text-underline-offset:3px}
+.help small{display:block;margin-top:4px;color:#d8f0e3;font-size:15px}
+.snd{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));height:40px;padding:0 14px;border-radius:20px;border:0;background:rgba(0,0,0,.45);color:var(--cream);font-size:13px;cursor:pointer}
+.snd:focus-visible{outline:3px solid var(--mus)}
+</style>
+<p class="help"><a href="tel:+919100878829">Need help? Contact Nimeela</a><small>Nimeela · 9100878829</small></p>
+<footer>9 colors, no repeats. Stripes share their solid's color.</footer>
+<button class="snd" id="snd" type="button" aria-pressed="true">Sound: on</button>
+</div>
+
+<script>
+{
+const COLORS={
+ yellow:{name:"Yellow",c:"#f5c33b"},blue:{name:"Blue",c:"#3f6fd8"},red:{name:"Red",c:"#e0473b"},
+ purple:{name:"Purple",c:"#6e4bb8"},orange:{name:"Orange",c:"#f58a3a"},green:{name:"Green",c:"#2f9e62"},
+ maroon:{name:"Maroon",c:"#8e2f3d"},black:{name:"Black",c:"#1d1d22"},white:{name:"White",c:"#fbf7ef"}
+};
+const NUMCOL={1:"yellow",2:"blue",3:"red",4:"purple",5:"orange",6:"green",7:"maroon",8:"black",9:"yellow",10:"blue",11:"red",12:"purple",13:"orange",14:"green",15:"maroon"};
+const ROWS=[[9],[7,12],[15,8,1],[6,10,3,14],[11,2,13,4,5]];
+const ORDER=["yellow","blue","red","purple","orange","green","maroon","black","white"];
+const STUCK="Nobody had the balls to take this color. You go, trooper!";
+const $=s=>document.getElementById(s);
+const rack=$("rack"),spot=$("spot"),form=$("form"),nameIn=$("name"),go=$("go"),msg=$("msg"),legend=$("legend"),re=$("re"),stuck=$("stuck");
+let picks=[],spinning=false,mine=null,online=false;
+
+// one anonymous id per phone, kept in this browser
+let me="";
+try{me=localStorage.getItem("weball-id")||""}catch(e){}
+if(!me){me="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{localStorage.setItem("weball-id",me)}catch(e){}}
+
+const ballHtml=(num,key)=>{const col=COLORS[key];const cls=key==="white"?"cue":num>8?"stripe":"";
+ return '<div class="ball '+cls+'" data-col="'+key+'" id="ball-'+(num||"cue")+'" style="--c:'+col.c+'" role="img" aria-label="'+(num?num+", "+col.name:"Cue ball, White")+'"><i>'+(num||"")+'</i></div>'};
+rack.innerHTML=ROWS.map(r=>'<div class="row">'+r.map(n=>ballHtml(n,NUMCOL[n])).join('')+'</div>').join('')+'<div class="row cueRow">'+ballHtml(0,"white")+'</div>';
+const balls=[...rack.querySelectorAll(".ball")];
+const ballEl=b=>$("ball-"+b);
+
+// ---- sound: small synthesized arcade blips, no audio files ----
+let ac=null,soundOn=true;
+try{soundOn=localStorage.getItem("weball-sound")!=="off"}catch(e){}
+const sndBtn=$("snd");
+const paintSnd=()=>{sndBtn.textContent="Sound: "+(soundOn?"on":"off");sndBtn.setAttribute("aria-pressed",String(soundOn))};paintSnd();
+sndBtn.addEventListener("click",()=>{soundOn=!soundOn;paintSnd();try{localStorage.setItem("weball-sound",soundOn?"on":"off")}catch(e){}});
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==="suspended")ac.resume();return ac}
+function tone(freq,start,dur,type,vol,slideTo){
+  if(!soundOn||!ac)return;const t=ac.currentTime+start,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+}
+const zip=i=>{tone(420+i*38,0,0.07,"square",0.05,900+i*50)};            // quick rising "zip" per sweep step
+const whoosh=()=>{tone(180,0,0.35,"sawtooth",0.04,1400)};                // lights-down swoosh
+const landed=()=>{[988,1319,1760,2637].forEach((f,i)=>tone(f,i*0.07,0.22,"square",0.06));tone(2637,0.3,0.45,"triangle",0.05)}; // ring-collect chime
+const thud=()=>{tone(220,0,0.25,"triangle",0.08,110)};
+
+function aim(el){const t=$("table").getBoundingClientRect(),b=el.getBoundingClientRect();spot.style.transform="translate("+(b.left-t.left+b.width/2)+"px,"+(b.top-t.top+b.height/2)+"px)"}
+
+function render(){
+  const taken=new Set(picks.map(p=>p.color));
+  for(const b of balls){const k=b.dataset.col;b.classList.toggle("taken",taken.has(k)&&!(mine&&mine.color===k))}
+  const left=ORDER.filter(k=>!taken.has(k)).length;
+  if(online)legend.textContent=left?left+" of 9 colors still free":"Rack's full: all 9 colors are taken";
+  const list=$("list");list.textContent="";
+  if(!picks.length){const li=document.createElement("li");li.className="empty";li.textContent="Nobody's racked yet. Be the first!";list.append(li)}
+  for(const k of ORDER){const p=picks.find(x=>x.color===k);if(!p)continue;
+    const li=document.createElement("li"),d=document.createElement("span"),n=document.createElement("span"),c=document.createElement("span");
+    d.className="dot"+(k==="white"?" white":"");d.style.setProperty("--c",COLORS[k].c);n.className="n";n.textContent=p.name;c.className="c";c.textContent=COLORS[k].name;
+    li.append(d,n,c);list.append(li)}
+  if(mine){showResult(mine);nameIn.value=mine.name;nameIn.disabled=true;go.textContent="YOU'RE RACKED!";re.textContent="Re-spin (give up "+COLORS[mine.color].name+")"}
+  go.disabled=spinning||!online||!!mine||(left===0&&!mine);
+  re.disabled=spinning||!online;
+}
+function showResult(p){
+  const col=COLORS[p.color];$("result").hidden=false;
+  const rb=$("rBall"),num=p.ball==="cue"?"":p.ball;
+  rb.className="ball"+(p.color==="white"?" cue":(+num>8?" stripe":""));rb.style.setProperty("--c",col.c);
+  $("rNum").textContent=num;$("rName").textContent=p.name;$("rCol").textContent=col.name.toUpperCase();
+  for(const b of balls)b.classList.toggle("win",b.id==="ball-"+p.ball);
+}
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+  let j={};try{j=await r.json()}catch(e){}
+  return Object.assign({status:r.status},j);
+}
+async function refresh(){
+  try{const j=await api("/api/picks?id="+encodeURIComponent(me));
+    online=true;picks=j.picks||[];if(j.mine)mine=j.mine;else if(!spinning)mine=null;
+    if(!spinning)render();
+  }catch(e){online=false;legend.textContent="Can't reach the WeBall host. Are you on the same Wi-Fi?";if(!spinning)render()}
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// flashlight sweep over the balls whose colors were free, landing on the chosen ball
+async function sweep(freeCols,targetBall){
+  const pool=balls.filter(b=>freeCols.includes(b.dataset.col));
+  const target=ballEl(targetBall);
+  for(const b of balls)b.classList.remove("win");
+  aim(pool[0]||target);spot.classList.add("on");whoosh();await sleep(350);
+  const steps=pool.length>1?14+Math.floor(Math.random()*5):3;let last=null;
+  for(let i=0;i<steps;i++){
+    let b=i===steps-1?target:pool[Math.floor(Math.random()*pool.length)];
+    if(b===last&&pool.length>1&&i!==steps-1)b=pool[(pool.indexOf(b)+1)%pool.length];
+    last=b;aim(b);zip(i);await sleep(110+i*i*1.6);
+  }
+  landed();await sleep(700);
+}
+
+form.addEventListener("submit",async e=>{
+  e.preventDefault();if(spinning||mine)return;audio();
+  const name=nameIn.value.trim().replace(/\s+/g," ").slice(0,20);
+  if(!name){msg.textContent="Type your name first.";return}
+  spinning=true;go.disabled=true;re.disabled=true;msg.textContent="";stuck.hidden=true;
+  try{
+    const j=await api("/api/spin",{id:me,name});
+    if(j.error==="name_taken"){msg.textContent="Someone already spun as "+name+". Add an initial?";return}
+    if(j.error==="full"){msg.textContent="Rack's full: all 9 colors are taken.";return}
+    if(j.error==="already"){mine=j.mine;return}
+    if(!j.pick){msg.textContent="Couldn't spin. Check you're on the same Wi-Fi and try again.";return}
+    await sweep(j.free,j.pick.ball);
+    mine=j.pick;
+  }catch(err){msg.textContent="Couldn't reach the WeBall host. Check you're on the same Wi-Fi and try again."}
+  finally{spot.classList.remove("on");spinning=false;await refresh();if(mine)$("result").scrollIntoView({behavior:"smooth",block:"center"})}
+});
+nameIn.addEventListener("input",()=>{msg.textContent=""});
+
+re.addEventListener("click",async()=>{
+  if(spinning||!mine)return;audio();
+  spinning=true;re.disabled=true;stuck.hidden=true;$("dlMsg").textContent="";
+  try{
+    $("table").scrollIntoView({behavior:"smooth",block:"center"});await sleep(350);
+    const j=await api("/api/retry",{id:me});
+    if(j.stuck){stuck.textContent=STUCK;stuck.hidden=false;thud();return}
+    if(!j.pick){stuck.textContent="Couldn't re-spin. Try again in a moment.";stuck.hidden=false;return}
+    await sweep(j.free,j.pick.ball);
+    mine=j.pick;
+  }catch(err){stuck.textContent="Couldn't reach the WeBall host. Check you're on the same Wi-Fi.";stuck.hidden=false}
+  finally{spot.classList.remove("on");spinning=false;await refresh();$("result").scrollIntoView({behavior:"smooth",block:"center"})}
+});
+
+function card(p){
+  const col=COLORS[p.color],W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const g=x.createRadialGradient(W/2,380,80,W/2,520,900);g.addColorStop(0,"#1f7a55");g.addColorStop(1,"#0b3424");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle="#6b4226";x.fillRect(110,70,W-220,310);x.fillStyle="#24563a";x.fillRect(128,88,W-256,274);
+  x.strokeStyle="#e8b85a";x.lineWidth=4;x.strokeRect(150,112,W-300,170);
+  x.textAlign="center";let fs=150;x.font=fs+"px 'Bowlby One', sans-serif";while(x.measureText("WEBALL").width>680){fs-=6;x.font=fs+"px 'Bowlby One', sans-serif"}
+  for(let i=8;i>0;i--){x.fillStyle="#c63a22";x.fillText("WEBALL",W/2+i,250+i)}
+  x.fillStyle="#f2b84b";x.fillText("WEBALL",W/2,250);
+  x.font="48px Yellowtail, cursive";x.fillStyle="#f2b84b";x.fillText("Pool Night",W/2,334);
+  const s=x.createRadialGradient(W/2,650,40,W/2,650,330);s.addColorStop(0,"rgba(255,244,200,.35)");s.addColorStop(1,"rgba(255,244,200,0)");x.fillStyle=s;x.fillRect(0,380,W,620);
+  const cx=W/2,cy=650,r=210,num=p.ball==="cue"?0:+p.ball;
+  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
+  x.fillStyle=col.c;x.fillRect(cx-r,cy-r,2*r,2*r);
+  if(num>8){x.fillStyle="#fbf7ef";x.fillRect(cx-r,cy-r,2*r,r*.48);x.fillRect(cx-r,cy+r*.52,2*r,r*.48)}
+  x.fillStyle="rgba(0,0,0,.18)";x.beginPath();x.arc(cx+40,cy+50,r,0,7);x.arc(cx,cy,r+60,0,7,true);x.fill();
+  x.restore();
+  x.beginPath();x.arc(cx-110,cy-110,38,0,7);x.fillStyle="rgba(255,255,255,.35)";x.fill();
+  if(num){x.beginPath();x.arc(cx,cy,92,0,7);x.fillStyle="#fbf7ef";x.fill();x.fillStyle="#1d1d22";x.font="700 96px 'DM Sans', sans-serif";x.textBaseline="middle";x.fillText(String(num),cx,cy+6);x.textBaseline="alphabetic"}
+  x.fillStyle="#f6ecd6";fit(x,p.name,cx,980,W-200,96,"'Bowlby One', sans-serif");
+  x.font="58px Yellowtail, cursive";x.fillStyle="#f2b84b";x.fillText("is wearing",cx,1060);
+  x.font="124px 'Bowlby One', sans-serif";for(let i=6;i>0;i--){x.fillStyle="#c63a22";x.fillText(col.name.toUpperCase(),cx+i,1200+i)}
+  x.fillStyle="#f2b84b";x.fillText(col.name.toUpperCase(),cx,1200);
+  x.font="500 32px 'DM Sans', sans-serif";x.fillStyle="#b9d9c8";x.fillText("Rack 'em up",cx,1270);
+  return cv;
+}
+function fit(x,t,cx,y,max,size,fam){let s=size;x.font=s+"px "+fam;while(s>40&&x.measureText(t).width>max){s-=4;x.font=s+"px "+fam}x.fillText(t,cx,y)}
+
+$("dl").addEventListener("click",async()=>{
+  const m=$("dlMsg");if(!mine)return;
+  try{
+    await Promise.all([document.fonts.load("96px 'Bowlby One'"),document.fonts.load("44px Yellowtail"),document.fonts.load("700 40px 'DM Sans'")]).catch(()=>{});
+    const blob=await new Promise(r=>card(mine).toBlob(r,"image/png"));
+    const safe=String(mine.name).replace(/[^\p{L}\p{N} _-]/gu,"").trim()||"me";
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="WeBall "+safe+" "+COLORS[mine.color].name+".png";document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    m.textContent="Card saved. On iPhone, tap the share icon to add it to Photos.";
+  }catch(err){m.textContent="Couldn't save the card here. Take a screenshot instead."}
+});
+addEventListener("resize",()=>{if(!spinning)spot.classList.remove("on")});
+
+render();refresh();
+setInterval(()=>{if(!document.hidden&&!spinning)refresh()},3000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+}
+</script>
+</body>
+</html>
