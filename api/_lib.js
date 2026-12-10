@@ -1,4 +1,4 @@
-const { Redis } = require("@upstash/redis");
+const IORedis = require("ioredis");
 const crypto = require("crypto");
 
 const COLORS = {
@@ -75,10 +75,9 @@ return cjson.encode({status = 'ok', pick = mine, free = options})
 let _redis;
 function redis() {
   if (!_redis) {
-    const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-    const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-    if (!url || !token) throw new Error("Redis env vars missing");
-    _redis = new Redis({ url, token });
+    const url = process.env.WEBALL_REDIS_URL || process.env.REDIS_URL || process.env.KV_URL;
+    if (!url) throw new Error("Redis env var missing");
+    _redis = new IORedis(url, { maxRetriesPerRequest: 2, connectTimeout: 8000 });
   }
   return _redis;
 }
@@ -100,17 +99,17 @@ async function freeColors() {
 
 function spin(dev, name) {
   return redis().eval(
-    LUA_SPIN, [K_PICKS, K_COLORS, K_NAMES],
-    [JSON.stringify(COLORS), JSON.stringify(ORDER), dev, name, name.toLowerCase(), String(Date.now()),
-      String(Math.random()), String(Math.random())]
+    LUA_SPIN, 3, K_PICKS, K_COLORS, K_NAMES,
+    JSON.stringify(COLORS), JSON.stringify(ORDER), dev, name, name.toLowerCase(), String(Date.now()),
+    String(Math.random()), String(Math.random())
   ).then(parse);
 }
 
 function retry(dev) {
   return redis().eval(
-    LUA_RETRY, [K_PICKS, K_COLORS, K_NAMES],
-    [JSON.stringify(COLORS), JSON.stringify(ORDER), dev, String(Date.now()),
-      String(Math.random()), String(Math.random())]
+    LUA_RETRY, 3, K_PICKS, K_COLORS, K_NAMES,
+    JSON.stringify(COLORS), JSON.stringify(ORDER), dev, String(Date.now()),
+    String(Math.random()), String(Math.random())
   ).then(parse);
 }
 
