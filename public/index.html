@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WeBall</title>
-<meta name="claude:search" content="WeBall is a mobile pool-night color picker shared over Wi-Fi. Each friend types a name and taps spin; an overhead flashlight sweeps a racked triangle of fifteen pool balls on green velvet and lands on the color they will wear. Colors never repeat, a board shows who wears what, and everyone can download a color card. The title is a vintage sign-painted board.">
+<meta name="claude:search" content="WeBall is a mobile pool-night color picker shared online. Each friend types a name and taps spin; an overhead flashlight sweeps a racked triangle of fifteen pool balls on green velvet and lands on the color they will wear. Colors never repeat, a board shows who wears what, and everyone can download a color card. The title is a vintage sign-painted board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Yellowtail&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
@@ -245,7 +245,7 @@ async function refresh(){
   try{const j=await api("/api/picks?id="+encodeURIComponent(me));
     online=true;picks=j.picks||[];if(j.mine)mine=j.mine;else if(!spinning)mine=null;
     if(!spinning)render();
-  }catch(e){online=false;legend.textContent="Can't reach the WeBall host. Are you on the same Wi-Fi?";if(!spinning)render()}
+  }catch(e){online=false;legend.textContent="Can't reach WeBall. Check your internet connection.";if(!spinning)render()}
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -274,10 +274,10 @@ form.addEventListener("submit",async e=>{
     if(j.error==="name_taken"){msg.textContent="Someone already spun as "+name+". Add an initial?";return}
     if(j.error==="full"){msg.textContent="Rack's full: all 9 colors are taken.";return}
     if(j.error==="already"){mine=j.mine;return}
-    if(!j.pick){msg.textContent="Couldn't spin. Check you're on the same Wi-Fi and try again.";return}
+    if(!j.pick){msg.textContent="Couldn't spin. Check your internet connection and try again.";return}
     await sweep(j.free,j.pick.ball);
     mine=j.pick;
-  }catch(err){msg.textContent="Couldn't reach the WeBall host. Check you're on the same Wi-Fi and try again."}
+  }catch(err){msg.textContent="Couldn't reach WeBall. Check your internet connection and try again."}
   finally{spot.classList.remove("on");spinning=false;await refresh();if(mine)$("result").scrollIntoView({behavior:"smooth",block:"center"})}
 });
 nameIn.addEventListener("input",()=>{msg.textContent=""});
@@ -292,7 +292,7 @@ re.addEventListener("click",async()=>{
     if(!j.pick){stuck.textContent="Couldn't re-spin. Try again in a moment.";stuck.hidden=false;return}
     await sweep(j.free,j.pick.ball);
     mine=j.pick;
-  }catch(err){stuck.textContent="Couldn't reach the WeBall host. Check you're on the same Wi-Fi.";stuck.hidden=false}
+  }catch(err){stuck.textContent="Couldn't reach WeBall. Check your internet connection.";stuck.hidden=false}
   finally{spot.classList.remove("on");spinning=false;await refresh();$("result").scrollIntoView({behavior:"smooth",block:"center"})}
 });
 
