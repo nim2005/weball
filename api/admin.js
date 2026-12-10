@@ -1,4 +1,4 @@
-const { allPicks, send, safeEqual, NAMES } = require("./_lib");
+const { allPicks, send, safeEqual, NAMES, readBody, redis, K_PICKS, K_COLORS, K_NAMES } = require("./_lib");
 
 const csvCell = (v) => {
   let s = String(v);
@@ -17,6 +17,12 @@ module.exports = async (req, res) => {
     return send(res, 401, { error: "bad_code" });
   }
   try {
+    if (req.method === "POST") {
+      const body = await readBody(req);
+      if (!body || body.action !== "reset") return send(res, 400, { error: "bad_request" });
+      await redis().del(K_PICKS, K_COLORS, K_NAMES); // start a fresh session
+      return send(res, 200, { ok: true });
+    }
     const rows = await allPicks();
     if (req.query && req.query.format === "csv") {
       const lines = [["#", "Name", "Color", "Ball", "Spun at", "Re-spins"].join(",")];
